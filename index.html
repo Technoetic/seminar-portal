@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AX 실전 — 비개발자 AI 입문 세미나 신청·문의 포털</title>
+<style>
+  :root {
+    --primary: #1E40AF;
+    --primary-hover: #1B3A9E;
+    --badge-bg: #DBEAFE;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --radius: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "Pretendard", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", -apple-system, sans-serif;
+    background: #FFFFFF;
+    color: var(--gray-900);
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* ── 헤더 ── */
+  header {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--primary);
+  }
+  header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -0.02em;
+  }
+  header p {
+    margin-top: 8px;
+    font-size: 15px;
+    color: var(--gray-500);
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .admin-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .admin-badge {
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #FFFFFF;
+    background: var(--primary);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .btn-admin {
+    padding: 6px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--gray-500);
+    background: #FFFFFF;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-admin:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* ── 카드 공통 ── */
+  .card {
+    background: #FFFFFF;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  /* ── 문의 작성 폼 ── */
+  .form-card { margin-bottom: 40px; background: var(--gray-50); }
+  .form-card h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .form-row { margin-bottom: 16px; }
+  .form-row label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+  }
+  .form-row .required { color: #DC2626; }
+  select, input[type="text"], textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--gray-900);
+    background: #FFFFFF;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  select:focus, input[type="text"]:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+  .form-actions { text-align: right; margin-top: 4px; }
+  .btn-submit {
+    padding: 11px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #FFFFFF;
+    background: var(--primary);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-submit:hover { background: var(--primary-hover); }
+
+  .form-error {
+    display: none;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #B91C1C;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: var(--radius);
+  }
+  .form-error.show { display: block; }
+
+  /* ── 유형 필터 칩 ── */
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .chip {
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--gray-700);
+    background: #FFFFFF;
+    border: 1px solid var(--gray-200);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--primary); color: var(--primary); }
+  .chip.active {
+    color: #FFFFFF;
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  /* ── 문의 목록 ── */
+  .list-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .list-head h2 { font-size: 18px; font-weight: 700; }
+  .list-head .count { font-size: 13px; color: var(--gray-500); }
+  .list-head .count strong { color: var(--primary); }
+
+  .inquiry-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .inquiry-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .inquiry-main { flex: 1; min-width: 0; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--badge-bg);
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .inquiry-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 4px;
+    word-break: keep-all;
+  }
+  .inquiry-meta {
+    font-size: 13px;
+    color: var(--gray-500);
+    margin-bottom: 10px;
+  }
+  .inquiry-meta .sep { margin: 0 6px; color: var(--gray-200); }
+  .inquiry-body {
+    font-size: 14px;
+    color: var(--gray-700);
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
+
+  .btn-delete {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--gray-500);
+    background: #FFFFFF;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-delete:hover {
+    color: #DC2626;
+    border-color: #FCA5A5;
+    background: #FEF2F2;
+  }
+
+  /* ── 관리자 모드: 상태 배지·토글 버튼 ── */
+  .inquiry-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #15803D;
+    background: #DCFCE7;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    margin-left: 6px;
+  }
+  .btn-status {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--gray-500);
+    background: #FFFFFF;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-status:hover {
+    color: #15803D;
+    background: #DCFCE7;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 48px 0;
+    color: var(--gray-400);
+    font-size: 14px;
+    border: 1px dashed var(--gray-200);
+    border-radius: var(--radius);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 헤더 -->
+  <header>
+    <div class="header-top">
+      <h1>AX 실전 — 비개발자 AI 입문 세미나 신청·문의 포털</h1>
+      <div class="admin-controls">
+        <span id="adminBadge" class="admin-badge" hidden>관리자 모드</span>
+        <button type="button" id="adminBtn" class="btn-admin">관리자</button>
+      </div>
+    </div>
+    <p>마케터·기획자·디자이너 등 비개발 직군 누구나 신청하고 문의할 수 있는 창구입니다.</p>
+  </header>
+
+  <!-- 문의 작성 폼 -->
+  <section class="card form-card">
+    <h2>문의 작성</h2>
+    <form id="inquiryForm" novalidate>
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="type">문의 유형 <span class="required">*</span></label>
+          <select id="type" required>
+            <option value="세미나 신청">세미나 신청</option>
+            <option value="일정·장소 문의">일정·장소 문의</option>
+            <option value="신청·취소 변경">신청·취소 변경</option>
+            <option value="수료증·증빙">수료증·증빙</option>
+            <option value="결제·환불">결제·환불</option>
+            <option value="단체·제휴 신청">단체·제휴 신청</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="author">이름 <span class="required">*</span></label>
+          <input type="text" id="author" placeholder="이름을 입력하세요" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="title">제목 <span class="required">*</span></label>
+        <input type="text" id="title" placeholder="문의 제목을 입력하세요" required>
+      </div>
+      <div class="form-row">
+        <label for="content">내용 <span class="required">*</span></label>
+        <textarea id="content" placeholder="문의 내용을 자세히 적어주세요" required></textarea>
+      </div>
+      <p id="formError" class="form-error">빈 항목을 채워주세요.</p>
+      <div class="form-actions">
+        <button type="submit" class="btn-submit">등록하기</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 문의 목록 -->
+  <section>
+    <div class="list-head">
+      <h2>문의 목록</h2>
+      <span class="count">총 <strong id="countNum">0</strong>건 · 최근순</span>
+    </div>
+    <div id="filterChips" class="filter-chips"></div>
+    <div id="inquiryList" class="inquiry-list"></div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'seminar-portal:inquiries';
+  var ADMIN_PASSWORD = 'ax-admin';
+  var ADMIN_KEY = 'seminar-portal:admin';
+  var TYPES = ['세미나 신청', '일정·장소 문의', '신청·취소 변경', '수료증·증빙', '결제·환불', '단체·제휴 신청', '기타'];
+  var MIN = 60 * 1000;
+  var HOUR = 60 * MIN;
+  var DAY = 24 * HOUR;
+
+  function seed() {
+    var now = Date.now();
+    return [
+      {
+        id: 1,
+        type: '세미나 신청',
+        title: '평일 저녁반(B타임)도 신청 가능한가요?',
+        author: '김서연',
+        content: '안녕하세요, 마케팅 직무 3년 차입니다. 낮에는 근무 때문에 참석이 어려운데 평일 저녁반(B타임)도 지금 신청할 수 있는지 궁금합니다. 가능하다면 신청 방법도 함께 안내 부탁드립니다.',
+        createdAt: now - 2 * DAY - 3 * HOUR,
+        status: 'pending'
+      },
+      {
+        id: 2,
+        type: '일정·장소 문의',
+        title: '강남 코드프레소 2층은 어떻게 찾아가나요?',
+        author: '박지훈',
+        content: '세미나 장소가 강남 코드프레소 2층으로 안내되어 있는데, 강남역에서 도보로 가는 길을 잘 모르겠습니다. 몇 번 출구로 나가면 되는지, 건물 입구에 안내 표지가 있는지 알려주시면 감사하겠습니다.',
+        createdAt: now - 1 * DAY - 6 * HOUR,
+        status: 'pending'
+      },
+      {
+        id: 3,
+        type: '신청·취소 변경',
+        title: 'A타임에서 B타임으로 변경할 수 있을까요?',
+        author: '이수민',
+        content: '기존에 A타임(오전반)으로 신청했는데 회사 일정이 갑자기 바뀌어서 B타임(저녁반)으로 옮기고 싶습니다. 변경 절차와 마감 기한이 있다면 안내 부탁드립니다.',
+        createdAt: now - 20 * HOUR,
+        status: 'pending'
+      },
+      {
+        id: 4,
+        type: '수료증·증빙',
+        title: '회사 제출용 수료 확인서를 받을 수 있나요?',
+        author: '정하늘',
+        content: '사내 교육비 지원을 받으려면 수료 확인서를 제출해야 합니다. 세미나 수료 후 회사 제출용 확인서(참석 일자·교육 시간 포함)를 발급받을 수 있는지, 발급까지 얼마나 걸리는지 궁금합니다.',
+        createdAt: now - 5 * HOUR,
+        status: 'pending'
+      },
+      {
+        id: 5,
+        type: '단체·제휴 신청',
+        title: '팀 단위 5명이 함께 신청하고 싶습니다',
+        author: '최민재',
+        content: '저희 기획팀 5명이 함께 참석하고 싶은데 단체 신청이 가능한가요? 단체 할인이나 별도 제휴 프로그램이 있다면 조건도 함께 안내 부탁드립니다.',
+        createdAt: now - 40 * MIN,
+        status: 'pending'
+      }
+    ];
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var data = JSON.parse(raw);
+        if (Array.isArray(data)) return data;
+      }
+    } catch (e) { /* 손상된 데이터는 무시하고 샘플로 초기화 */ }
+    var seeded = seed();
+    persist(seeded);
+    return seeded;
+  }
+
+  function persist(list) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list || inquiries));
+    } catch (e) { /* 저장 불가 환경(시크릿 모드 등)에서도 화면 동작은 유지 */ }
+  }
+
+  var inquiries = load();
+  var nextId = inquiries.reduce(function (m, q) { return Math.max(m, q.id); }, 0) + 1;
+  var currentFilter = '전체';
+
+  var isAdmin = false;
+  try {
+    isAdmin = sessionStorage.getItem(ADMIN_KEY) === 'true';
+  } catch (e) { /* 저장소 차단 환경은 일반 모드로 시작 */ }
+
+  var form = document.getElementById('inquiryForm');
+  var listEl = document.getElementById('inquiryList');
+  var countEl = document.getElementById('countNum');
+  var errorEl = document.getElementById('formError');
+  var chipsEl = document.getElementById('filterChips');
+  var adminBtn = document.getElementById('adminBtn');
+  var adminBadge = document.getElementById('adminBadge');
+
+  function formatTime(ts) {
+    var diff = Date.now() - ts;
+    if (diff < MIN) return '방금';
+    if (diff < HOUR) return Math.floor(diff / MIN) + '분 전';
+    if (diff < DAY) return Math.floor(diff / HOUR) + '시간 전';
+    return Math.floor(diff / DAY) + '일 전';
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function renderHeader() {
+    adminBadge.hidden = !isAdmin;
+    adminBtn.textContent = isAdmin ? '관리자 모드 종료' : '관리자';
+  }
+
+  function renderChips() {
+    var all = ['전체'].concat(TYPES);
+    chipsEl.innerHTML = all.map(function (t) {
+      return '<button type="button" class="chip' + (t === currentFilter ? ' active' : '') +
+             '" data-type="' + escapeHtml(t) + '">' + escapeHtml(t) + '</button>';
+    }).join('');
+  }
+
+  function render() {
+    var sorted = inquiries.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+    var visible = currentFilter === '전체'
+      ? sorted
+      : sorted.filter(function (q) { return q.type === currentFilter; });
+    countEl.textContent = visible.length;
+
+    if (visible.length === 0) {
+      listEl.innerHTML = '<div class="empty">' +
+        (currentFilter === '전체'
+          ? '등록된 문의가 없습니다. 첫 번째 문의를 남겨보세요.'
+          : '해당 유형의 문의가 없습니다.') +
+        '</div>';
+      return;
+    }
+
+    listEl.innerHTML = visible.map(function (q) {
+      var done = q.status === 'done'; // 'done' 외의 모든 값(필드 없음 포함)은 대기 취급
+      var actions = '';
+      if (isAdmin) {
+        actions = '<div class="inquiry-actions">' +
+          '<button type="button" class="btn-delete" data-id="' + q.id + '">삭제</button>' +
+          '<button type="button" class="btn-status" data-id="' + q.id + '">' +
+            (done ? '대기로 되돌리기' : '답변 완료로 표시') + '</button>' +
+        '</div>';
+      }
+      return '<article class="card inquiry-card" data-id="' + q.id + '">' +
+        '<div class="inquiry-main">' +
+          '<span class="badge">' + escapeHtml(q.type) + '</span>' +
+          (done ? '<span class="status-badge">답변 완료</span>' : '') +
+          '<h3 class="inquiry-title">' + escapeHtml(q.title) + '</h3>' +
+          '<p class="inquiry-meta">' + escapeHtml(q.author) +
+            '<span class="sep">|</span>' + formatTime(q.createdAt) + '</p>' +
+          '<p class="inquiry-body">' + escapeHtml(q.content) + '</p>' +
+        '</div>' +
+        actions +
+      '</article>';
+    }).join('');
+  }
+
+  adminBtn.addEventListener('click', function () {
+    if (isAdmin) {
+      isAdmin = false;
+      try { sessionStorage.removeItem(ADMIN_KEY); } catch (e) { /* 저장소 차단 환경 무시 */ }
+    } else {
+      var pw = prompt('관리자 비밀번호를 입력하세요');
+      if (pw === null) return; // 취소: 무동작
+      if (pw !== ADMIN_PASSWORD) { // 빈 문자열 포함 정확 비교
+        alert('비밀번호가 올바르지 않습니다.');
+        return;
+      }
+      isAdmin = true;
+      try { sessionStorage.setItem(ADMIN_KEY, 'true'); } catch (e) { /* 저장 실패 시 메모리상으로만 동작 */ }
+    }
+    // 필터 선택·폼 입력은 건드리지 않는다
+    renderHeader();
+    render();
+  });
+
+  chipsEl.addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    currentFilter = chip.getAttribute('data-type');
+    renderChips();
+    render();
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var type = document.getElementById('type').value;
+    var title = document.getElementById('title').value.trim();
+    var author = document.getElementById('author').value.trim();
+    var content = document.getElementById('content').value.trim();
+
+    if (!title || !author || !content) {
+      errorEl.classList.add('show');
+      return;
+    }
+    errorEl.classList.remove('show');
+
+    inquiries.push({
+      id: nextId++,
+      type: type,
+      title: title,
+      author: author,
+      content: content,
+      createdAt: Date.now(),
+      status: 'pending'
+    });
+    persist();
+
+    form.reset();
+    currentFilter = '전체'; // 방금 등록한 문의가 바로 보이도록 필터 해제
+    renderChips();
+    render();
+  });
+
+  ['title', 'author', 'content'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () {
+      errorEl.classList.remove('show');
+    });
+  });
+
+  listEl.addEventListener('click', function (e) {
+    var statusBtn = e.target.closest('.btn-status');
+    if (statusBtn) {
+      var sid = Number(statusBtn.getAttribute('data-id'));
+      inquiries.forEach(function (q) {
+        if (q.id === sid) q.status = q.status === 'done' ? 'pending' : 'done';
+      });
+      persist();
+      render(); // 필터 선택은 유지된다
+      return;
+    }
+    var btn = e.target.closest('.btn-delete');
+    if (!btn) return;
+    var id = Number(btn.getAttribute('data-id'));
+    if (!confirm('정말 삭제할까요?')) return;
+    inquiries = inquiries.filter(function (q) { return q.id !== id; });
+    persist();
+    render();
+  });
+
+  renderHeader();
+  renderChips();
+  render();
+  setInterval(render, 30 * 1000); // 상대 시간 표시 최신화
+})();
+</script>
+</body>
+</html>
